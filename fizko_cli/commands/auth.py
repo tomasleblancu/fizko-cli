@@ -13,8 +13,8 @@ from fizko_cli import client, config
 app = typer.Typer(help="Autenticación.")
 console = Console(stderr=True)
 
-DEFAULT_BASE_URL = "http://localhost:8080"
-DEFAULT_WEB_URL = "http://localhost:3000"
+DEFAULT_BASE_URL = "https://api.fizko.ai"
+DEFAULT_WEB_URL = "https://app.fizko.ai"
 
 
 @app.command()

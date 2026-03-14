@@ -1,6 +1,6 @@
 [project]
 name = "fizko-cli"
-version = "0.1.1"
+version = "0.1.2"
 description = "CLI para consultar datos tributarios y contables desde la API de Fizko"
 readme = "README.md"
 license = "MIT"
