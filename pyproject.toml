@@ -1,0 +1,42 @@
+[project]
+name = "fizko-cli"
+version = "0.1.0"
+description = "CLI para consultar datos tributarios y contables desde la API de Fizko"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.9"
+authors = [
+    { name = "Akashi Labs", email = "hello@fizko.ai" },
+]
+keywords = ["fizko", "tax", "accounting", "chile", "sii", "cli"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Office/Business :: Financial :: Accounting",
+]
+dependencies = [
+    "typer>=0.12",
+    "httpx>=0.27",
+    "rich>=13",
+]
+
+[project.urls]
+Homepage = "https://fizko.ai"
+Repository = "https://github.com/tomasleblancu/fizko-cli"
+Documentation = "https://api.fizko.ai/api/docs"
+
+[project.scripts]
+fizko = "fizko_cli.main:app"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
