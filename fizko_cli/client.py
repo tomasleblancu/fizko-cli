@@ -9,7 +9,7 @@ import httpx
 
 from fizko_cli import config
 
-DEFAULT_BASE_URL = "http://localhost:8080"
+DEFAULT_BASE_URL = "https://api.fizko.ai"
 
 # Global flag — set by --compact in main.py
 _compact = False
