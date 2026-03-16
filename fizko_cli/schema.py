@@ -267,6 +267,160 @@ SCHEMA = {
                 "--period": {"type": "str", "required": False, "description": "Period YYYY-MM"}
             },
             "example": "fizko accounting progress --company-id UUID --period 2026-01"
+        },
+        "accounting obligations": {
+            "description": "List accounting obligations (cuentas por pagar/cobrar). Filterable by type, status, period.",
+            "options": {
+                "--company": {"type": "UUID", "required": True, "description": "Company UUID"},
+                "--obligation-type": {"type": "str", "required": False, "description": "payable or receivable"},
+                "--status": {"type": "str", "required": False, "description": "pending, partial, paid, overdue"},
+                "--period": {"type": "str", "required": False, "description": "Period YYYY-MM"},
+                "--limit": {"type": "int", "required": False, "description": "Results limit (default 30)"},
+                "--offset": {"type": "int", "required": False, "description": "Pagination offset"}
+            },
+            "example": "fizko accounting obligations --company UUID --status pending --period 2026-01"
+        },
+        "accounting obligation": {
+            "description": "Get full detail of an obligation including journal entry, payments, reconciliations.",
+            "args": {
+                "obligation_id": {"type": "UUID", "required": True, "description": "Obligation UUID"}
+            },
+            "example": "fizko accounting obligation UUID"
+        },
+        "accounting contabilizar": {
+            "description": "Create journal entry for an obligation. Without extra params, auto-generates lines from account rules. Provide --lines for explicit control or --account-code for legacy mode.",
+            "args": {
+                "obligation_id": {"type": "UUID", "required": True, "description": "Obligation UUID"}
+            },
+            "options": {
+                "--lines": {"type": "JSON", "required": False, "description": "Journal lines as JSON array: [{\"account_code\":\"5101\",\"debit\":1000,\"credit\":0}]"},
+                "--account-code": {"type": "str", "required": False, "description": "Counterpart account code (legacy mode)"},
+                "--description": {"type": "str", "required": False, "description": "Journal entry description"}
+            },
+            "example": "fizko accounting contabilizar UUID"
+        },
+        "accounting descontabilizar": {
+            "description": "Delete the journal entry linked to an obligation.",
+            "args": {
+                "obligation_id": {"type": "UUID", "required": True, "description": "Obligation UUID"}
+            },
+            "example": "fizko accounting descontabilizar UUID"
+        },
+        "accounting abonar": {
+            "description": "Record a payment on an obligation. By default also creates journal entry (--contabilizar). Use --no-contabilizar to skip.",
+            "args": {
+                "obligation_id": {"type": "UUID", "required": True, "description": "Obligation UUID"}
+            },
+            "options": {
+                "--amount": {"type": "float", "required": True, "description": "Payment amount"},
+                "--payment-type": {"type": "str", "required": True, "description": "cash, check, third_party, international, factoring, bad_debt"},
+                "--notes": {"type": "str", "required": False, "description": "Payment notes"},
+                "--contabilizar/--no-contabilizar": {"type": "bool", "required": False, "description": "Auto-create journal entry (default: yes)"}
+            },
+            "example": "fizko accounting abonar UUID --amount 50000 --payment-type cash"
+        },
+        "accounting bank-movements": {
+            "description": "List bank movements. Filterable by status, classification, period.",
+            "options": {
+                "--company": {"type": "UUID", "required": True, "description": "Company UUID"},
+                "--status": {"type": "str", "required": False, "description": "pending, reconciled, matched, split"},
+                "--classification": {"type": "str", "required": False, "description": "Filter by classification text"},
+                "--period": {"type": "str", "required": False, "description": "Period YYYY-MM"},
+                "--limit": {"type": "int", "required": False, "description": "Results limit (default 30)"},
+                "--offset": {"type": "int", "required": False, "description": "Pagination offset"}
+            },
+            "example": "fizko accounting bank-movements --company UUID --status pending"
+        },
+        "accounting bank-movement": {
+            "description": "Get full detail of a bank movement including journal entry and reconciliations.",
+            "args": {
+                "movement_id": {"type": "UUID", "required": True, "description": "Bank movement UUID"}
+            },
+            "example": "fizko accounting bank-movement UUID"
+        },
+        "accounting classify-movement": {
+            "description": "Classify a bank movement (e.g., 'Gasto Operacional', 'Ingreso Operacional').",
+            "args": {
+                "movement_id": {"type": "UUID", "required": True, "description": "Bank movement UUID"}
+            },
+            "options": {
+                "--classification": {"type": "str", "required": True, "description": "Classification label"},
+                "--document-type": {"type": "str", "required": False, "description": "Document type (Factura, Boleta, etc.)"},
+                "--comment": {"type": "str", "required": False, "description": "Explanation comment"}
+            },
+            "example": "fizko accounting classify-movement UUID --classification 'Gasto Operacional'"
+        },
+        "accounting contabilizar-movement": {
+            "description": "Create journal entry for a bank movement. Requires counterpart account code.",
+            "args": {
+                "movement_id": {"type": "UUID", "required": True, "description": "Bank movement UUID"}
+            },
+            "options": {
+                "--account-code": {"type": "str", "required": True, "description": "Counterpart account code (e.g., '5101')"},
+                "--description": {"type": "str", "required": False, "description": "Journal entry description"}
+            },
+            "example": "fizko accounting contabilizar-movement UUID --account-code 5101"
+        },
+        "accounting descontabilizar-movement": {
+            "description": "Delete the journal entry linked to a bank movement.",
+            "args": {
+                "movement_id": {"type": "UUID", "required": True, "description": "Bank movement UUID"}
+            },
+            "example": "fizko accounting descontabilizar-movement UUID"
+        },
+        "accounting reconcile": {
+            "description": "Match a bank movement with an obligation (conciliar). Auto-creates journal entry if account rules exist.",
+            "options": {
+                "--movement-id": {"type": "UUID", "required": True, "description": "Bank movement UUID"},
+                "--obligation-id": {"type": "UUID", "required": True, "description": "Obligation UUID"},
+                "--amount": {"type": "float", "required": False, "description": "Reconciliation amount (auto-detected if omitted)"},
+                "--notes": {"type": "str", "required": False, "description": "Notes"}
+            },
+            "example": "fizko accounting reconcile --movement-id UUID --obligation-id UUID"
+        },
+        "accounting reconciliation-suggestions": {
+            "description": "Get AI-scored reconciliation suggestions for pending bank movements.",
+            "options": {
+                "--company": {"type": "UUID", "required": True, "description": "Company UUID"},
+                "--movement-id": {"type": "UUID", "required": False, "description": "Specific movement (or all pending)"}
+            },
+            "example": "fizko accounting reconciliation-suggestions --company UUID"
+        },
+        "accounting reconciliation-status": {
+            "description": "Get reconciliation progress metrics for a company/period.",
+            "options": {
+                "--company": {"type": "UUID", "required": True, "description": "Company UUID"},
+                "--period": {"type": "str", "required": False, "description": "Period YYYY-MM"}
+            },
+            "example": "fizko accounting reconciliation-status --company UUID --period 2026-01"
+        },
+        "accounting auto-reconcile": {
+            "description": "Run automatic reconciliation for high-confidence matches.",
+            "options": {
+                "--company": {"type": "UUID", "required": True, "description": "Company UUID"}
+            },
+            "example": "fizko accounting auto-reconcile --company UUID"
+        },
+        "accounting obligation-from-movement": {
+            "description": "Create an obligation from a bank movement and auto-reconcile. Can classify the movement inline.",
+            "args": {
+                "movement_id": {"type": "UUID", "required": True, "description": "Bank movement UUID"}
+            },
+            "options": {
+                "--classification": {"type": "str", "required": False, "description": "Classification for unclassified movements"},
+                "--obligation-type": {"type": "str", "required": False, "description": "payable or receivable (auto-detected)"},
+                "--notes": {"type": "str", "required": False, "description": "Notes"}
+            },
+            "example": "fizko accounting obligation-from-movement UUID --classification 'Gasto Operacional'"
+        },
+        "accounting sync-obligations": {
+            "description": "Sync obligations from tax documents (async). Creates payables/receivables from SII data.",
+            "options": {
+                "--company-id": {"type": "UUID", "required": True, "description": "Company UUID"},
+                "--period-from": {"type": "str", "required": True, "description": "Start period YYYY-MM"},
+                "--period-to": {"type": "str", "required": True, "description": "End period YYYY-MM"}
+            },
+            "example": "fizko accounting sync-obligations --company-id UUID --period-from 2026-01 --period-to 2026-03"
         }
     }
 }

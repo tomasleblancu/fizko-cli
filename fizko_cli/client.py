@@ -81,6 +81,50 @@ def post(path: str, data: Optional[dict] = None, api_key: Optional[str] = None, 
     return resp.json()
 
 
+def patch(path: str, data: Optional[dict] = None) -> dict:
+    """PATCH request to the Fizko API. Returns parsed JSON."""
+    api_key, base_url = _get_credentials()
+    url = f"{base_url}{path}"
+    resp = httpx.patch(
+        url,
+        json=data or {},
+        headers={"X-API-Key": api_key},
+        timeout=30,
+    )
+    if resp.status_code >= 400:
+        try:
+            err = resp.json()
+        except Exception:
+            err = {"error": resp.text, "status_code": resp.status_code}
+        print(json.dumps(err, ensure_ascii=False), file=sys.stderr)
+        raise SystemExit(1)
+    return resp.json()
+
+
+def delete(path: str) -> Optional[dict]:
+    """DELETE request to the Fizko API."""
+    api_key, base_url = _get_credentials()
+    url = f"{base_url}{path}"
+    resp = httpx.delete(
+        url,
+        headers={"X-API-Key": api_key},
+        timeout=30,
+    )
+    if resp.status_code >= 400:
+        try:
+            err = resp.json()
+        except Exception:
+            err = {"error": resp.text, "status_code": resp.status_code}
+        print(json.dumps(err, ensure_ascii=False), file=sys.stderr)
+        raise SystemExit(1)
+    if resp.status_code == 204:
+        return {"status": "deleted"}
+    try:
+        return resp.json()
+    except Exception:
+        return {"status": "ok"}
+
+
 def raw_get(url: str, params: Optional[dict] = None) -> dict:
     """GET request to a full URL (no auth). For polling."""
     resp = httpx.get(url, params=params, timeout=10)
