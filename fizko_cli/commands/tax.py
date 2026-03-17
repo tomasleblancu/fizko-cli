@@ -88,7 +88,7 @@ def contacts(
 
 @app.command()
 def documents(
-    company_id: str = typer.Option(..., help="UUID de la empresa"),
+    company: str = typer.Option(..., help="UUID de la empresa"),
     period: Optional[str] = typer.Option(None, help="Período YYYY-MM"),
     start_date: Optional[str] = typer.Option(None, help="Fecha inicio YYYY-MM-DD"),
     end_date: Optional[str] = typer.Option(None, help="Fecha fin YYYY-MM-DD"),
@@ -97,7 +97,7 @@ def documents(
 ):
     """Listar todos los documentos tributarios (compras + ventas + honorarios)."""
     data = client.get("/api/tax/documents", {
-        "company_id": company_id,
+        "company_id": company,
         "period": period,
         "start_date": start_date,
         "end_date": end_date,
@@ -118,10 +118,10 @@ def document(
 
 @app.command(name="documents-summary")
 def documents_summary(
-    company_id: str = typer.Option(..., help="UUID de la empresa"),
+    company: str = typer.Option(..., help="UUID de la empresa"),
 ):
     """Resumen de transacciones por tipo de documento (últimos 3 meses)."""
-    data = client.get("/api/tax/documents/summary", {"company_id": company_id})
+    data = client.get("/api/tax/documents/summary", {"company_id": company})
     client.output(data)
 
 
@@ -131,13 +131,13 @@ def documents_summary(
 
 @app.command()
 def f29(
-    company_id: str = typer.Option(..., help="UUID de la empresa"),
+    company: str = typer.Option(..., help="UUID de la empresa"),
     year: Optional[int] = typer.Option(None, help="Año"),
     page: Optional[int] = typer.Option(None, help="Número de página"),
 ):
     """Listar declaraciones F29 (locales + SII) agrupadas por período."""
     data = client.get("/api/tax/form29", {
-        "company_id": company_id,
+        "company_id": company,
         "year": year,
         "page": page,
     })
@@ -146,13 +146,13 @@ def f29(
 
 @app.command(name="f29-export")
 def f29_export(
-    company_id: str = typer.Option(..., help="UUID de la empresa"),
+    company: str = typer.Option(..., help="UUID de la empresa"),
     code: str = typer.Option(..., help="Código F29 a exportar"),
     period: str = typer.Option(..., help="Período YYYY-MM"),
 ):
     """Exportar documentos de un código F29 específico a CSV."""
     data = client.get("/api/tax/f29/export-csv", {
-        "company_id": company_id,
+        "company_id": company,
         "code": code,
         "period": period,
     })
@@ -161,12 +161,12 @@ def f29_export(
 
 @app.command(name="f29-codes")
 def f29_codes(
-    company_id: str = typer.Option(..., help="UUID de la empresa"),
+    company: str = typer.Option(..., help="UUID de la empresa"),
     period: str = typer.Option(..., help="Período YYYY-MM"),
 ):
     """Listar códigos F29 exportables."""
     data = client.get("/api/tax/f29/exportable-codes", {
-        "company_id": company_id,
+        "company_id": company,
         "period": period,
     })
     client.output(data)
@@ -178,12 +178,12 @@ def f29_codes(
 
 @app.command()
 def summary(
-    company_id: str = typer.Option(..., help="UUID de la empresa"),
+    company: str = typer.Option(..., help="UUID de la empresa"),
     period: str = typer.Option(..., help="Período YYYY-MM"),
 ):
     """Resumen tributario para un período (desde F29)."""
     data = client.get("/api/tax/summary", {
-        "company_id": company_id,
+        "company_id": company,
         "period": period,
     })
     client.output(data)
@@ -191,12 +191,12 @@ def summary(
 
 @app.command()
 def iva(
-    company_id: str = typer.Option(..., help="UUID de la empresa"),
+    company: str = typer.Option(..., help="UUID de la empresa"),
     period: str = typer.Option(..., help="Período YYYY-MM"),
 ):
     """Resumen de IVA para un período."""
     data = client.get("/api/tax/summary/iva", {
-        "company_id": company_id,
+        "company_id": company,
         "period": period,
     })
     client.output(data)
@@ -204,11 +204,11 @@ def iva(
 
 @app.command()
 def timeline(
-    company_id: str = typer.Option(..., help="UUID de la empresa"),
+    company: str = typer.Option(..., help="UUID de la empresa"),
 ):
     """Línea de tiempo tributaria (últimos 12 meses)."""
     data = client.get("/api/tax/summary/timeline", {
-        "company_id": company_id,
+        "company_id": company,
     })
     client.output(data)
 
@@ -234,12 +234,12 @@ def honorarios(
 
 @app.command()
 def ddjj(
-    company_id: str = typer.Option(..., help="UUID de la empresa"),
+    company: str = typer.Option(..., help="UUID de la empresa"),
     year: Optional[int] = typer.Option(None, help="Año tributario"),
 ):
     """Listar declaraciones juradas."""
     data = client.get("/api/tax/ddjj", {
-        "company_id": company_id,
+        "company_id": company,
         "year": year,
     })
     client.output(data)
@@ -251,12 +251,12 @@ def ddjj(
 
 @app.command(name="checker-tributario")
 def checker_tributario(
-    company_id: str = typer.Option(..., help="UUID de la empresa"),
+    company: str = typer.Option(..., help="UUID de la empresa"),
     period: str = typer.Option(..., help="Período YYYY-MM"),
 ):
     """Comparar libro de compras/ventas SII vs documentos contabilizados en Fizko."""
     data = client.get("/api/tax/checker-tributario", {
-        "company_id": company_id,
+        "company_id": company,
         "period": period,
     })
     client.output(data)
@@ -264,12 +264,12 @@ def checker_tributario(
 
 @app.command(name="checker-impuestos")
 def checker_impuestos(
-    company_id: str = typer.Option(..., help="UUID de la empresa"),
+    company: str = typer.Option(..., help="UUID de la empresa"),
     period: str = typer.Option(..., help="Período YYYY-MM"),
 ):
     """Comparar impuestos declarados en F29 vs contabilizados en Fizko."""
     data = client.get("/api/tax/checker-impuestos-mensuales", {
-        "company_id": company_id,
+        "company_id": company,
         "period": period,
     })
     client.output(data)

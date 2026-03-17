@@ -70,7 +70,7 @@ SCHEMA = {
         "tax documents": {
             "description": "List ALL tax documents unified (purchases + sales + honorarios) sorted by date. Best for getting a complete view of transactions.",
             "options": {
-                "--company-id": {"type": "UUID", "required": True, "description": "Company UUID"},
+                "--company": {"type": "UUID", "required": True, "description": "Company UUID"},
                 "--period": {"type": "str", "required": False, "description": "Period YYYY-MM"},
                 "--start-date": {"type": "str", "required": False, "description": "Start date YYYY-MM-DD"},
                 "--end-date": {"type": "str", "required": False, "description": "End date YYYY-MM-DD"},
@@ -89,14 +89,14 @@ SCHEMA = {
         "tax documents-summary": {
             "description": "Get transaction count summary by document type for the last 3 months. Useful for understanding transaction volume.",
             "options": {
-                "--company-id": {"type": "UUID", "required": True, "description": "Company UUID"}
+                "--company": {"type": "UUID", "required": True, "description": "Company UUID"}
             },
             "example": "fizko tax documents-summary --company-id UUID"
         },
         "tax f29": {
             "description": "List Form 29 tax declarations (monthly VAT/income tax) grouped by period. Includes both local and SII-downloaded versions.",
             "options": {
-                "--company-id": {"type": "UUID", "required": True, "description": "Company UUID"},
+                "--company": {"type": "UUID", "required": True, "description": "Company UUID"},
                 "--year": {"type": "int", "required": False, "description": "Filter by year"},
                 "--page": {"type": "int", "required": False, "description": "Page number"}
             },
@@ -105,7 +105,7 @@ SCHEMA = {
         "tax f29-export": {
             "description": "Export documents contributing to a specific F29 code as CSV data.",
             "options": {
-                "--company-id": {"type": "UUID", "required": True, "description": "Company UUID"},
+                "--company": {"type": "UUID", "required": True, "description": "Company UUID"},
                 "--code": {"type": "str", "required": True, "description": "F29 code to export"},
                 "--period": {"type": "str", "required": True, "description": "Period YYYY-MM"}
             },
@@ -114,7 +114,7 @@ SCHEMA = {
         "tax f29-codes": {
             "description": "List all F29 codes that have exportable documents for a period.",
             "options": {
-                "--company-id": {"type": "UUID", "required": True, "description": "Company UUID"},
+                "--company": {"type": "UUID", "required": True, "description": "Company UUID"},
                 "--period": {"type": "str", "required": True, "description": "Period YYYY-MM"}
             },
             "example": "fizko tax f29-codes --company-id UUID --period 2026-01"
@@ -122,7 +122,7 @@ SCHEMA = {
         "tax summary": {
             "description": "Get tax summary for a period from Form 29 data. Includes IVA debito/credito, PPM, retention amounts.",
             "options": {
-                "--company-id": {"type": "UUID", "required": True, "description": "Company UUID"},
+                "--company": {"type": "UUID", "required": True, "description": "Company UUID"},
                 "--period": {"type": "str", "required": True, "description": "Period YYYY-MM"}
             },
             "example": "fizko tax summary --company-id UUID --period 2026-01"
@@ -130,7 +130,7 @@ SCHEMA = {
         "tax iva": {
             "description": "Get IVA (VAT) summary for a period. Shows IVA debito, credito, and balance.",
             "options": {
-                "--company-id": {"type": "UUID", "required": True, "description": "Company UUID"},
+                "--company": {"type": "UUID", "required": True, "description": "Company UUID"},
                 "--period": {"type": "str", "required": True, "description": "Period YYYY-MM"}
             },
             "example": "fizko tax iva --company-id UUID --period 2026-01"
@@ -138,7 +138,7 @@ SCHEMA = {
         "tax timeline": {
             "description": "Get tax timeline for the last 12 months. Shows monthly totals for purchases, sales, IVA.",
             "options": {
-                "--company-id": {"type": "UUID", "required": True, "description": "Company UUID"}
+                "--company": {"type": "UUID", "required": True, "description": "Company UUID"}
             },
             "example": "fizko tax timeline --company-id UUID"
         },
@@ -154,7 +154,7 @@ SCHEMA = {
         "tax ddjj": {
             "description": "List declaraciones juradas (annual sworn statements). Shows DJ number, status, year.",
             "options": {
-                "--company-id": {"type": "UUID", "required": True, "description": "Company UUID"},
+                "--company": {"type": "UUID", "required": True, "description": "Company UUID"},
                 "--year": {"type": "int", "required": False, "description": "Tax year"}
             },
             "example": "fizko tax ddjj --company-id UUID --year 2025"
@@ -162,7 +162,7 @@ SCHEMA = {
         "tax checker-tributario": {
             "description": "Compare SII purchase/sales books vs Fizko accounting records. Shows discrepancies between declared and booked documents.",
             "options": {
-                "--company-id": {"type": "UUID", "required": True, "description": "Company UUID"},
+                "--company": {"type": "UUID", "required": True, "description": "Company UUID"},
                 "--period": {"type": "str", "required": True, "description": "Period YYYY-MM"}
             },
             "example": "fizko tax checker-tributario --company-id UUID --period 2026-01"
@@ -170,7 +170,7 @@ SCHEMA = {
         "tax checker-impuestos": {
             "description": "Compare taxes declared in F29 vs taxes booked in Fizko accounting. Shows discrepancies per tax line.",
             "options": {
-                "--company-id": {"type": "UUID", "required": True, "description": "Company UUID"},
+                "--company": {"type": "UUID", "required": True, "description": "Company UUID"},
                 "--period": {"type": "str", "required": True, "description": "Period YYYY-MM"}
             },
             "example": "fizko tax checker-impuestos --company-id UUID --period 2026-01"
@@ -203,7 +203,7 @@ SCHEMA = {
         "accounting balance-report": {
             "description": "Balance de 8 columnas (Eight-Column Balance Sheet). Shows opening balances, movements, sums, and closing balances per account.",
             "options": {
-                "--company-id": {"type": "UUID", "required": True, "description": "Company UUID"},
+                "--company": {"type": "UUID", "required": True, "description": "Company UUID"},
                 "--period-from": {"type": "str", "required": True, "description": "Start period YYYY-MM"},
                 "--period-to": {"type": "str", "required": True, "description": "End period YYYY-MM"},
                 "--cost-center-id": {"type": "UUID", "required": False, "description": "Filter by cost center"}
@@ -213,7 +213,7 @@ SCHEMA = {
         "accounting income-statement": {
             "description": "Estado de Resultados (Income Statement / EERR). Shows revenue, costs, expenses, and net income by category.",
             "options": {
-                "--company-id": {"type": "UUID", "required": True, "description": "Company UUID"},
+                "--company": {"type": "UUID", "required": True, "description": "Company UUID"},
                 "--period-from": {"type": "str", "required": True, "description": "Start period YYYY-MM"},
                 "--period-to": {"type": "str", "required": True, "description": "End period YYYY-MM"},
                 "--cost-center-id": {"type": "UUID", "required": False, "description": "Filter by cost center"}
@@ -223,7 +223,7 @@ SCHEMA = {
         "accounting general-journal": {
             "description": "Libro Diario (General Journal). Lists all posted journal entries for a period with line detail.",
             "options": {
-                "--company-id": {"type": "UUID", "required": True, "description": "Company UUID"},
+                "--company": {"type": "UUID", "required": True, "description": "Company UUID"},
                 "--period": {"type": "str", "required": True, "description": "Period YYYY-MM"},
                 "--page": {"type": "int", "required": False, "description": "Page number"},
                 "--page-size": {"type": "int", "required": False, "description": "Results per page"}
@@ -233,7 +233,7 @@ SCHEMA = {
         "accounting general-ledger": {
             "description": "Libro Mayor (General Ledger). Shows all movements per account for a period range.",
             "options": {
-                "--company-id": {"type": "UUID", "required": True, "description": "Company UUID"},
+                "--company": {"type": "UUID", "required": True, "description": "Company UUID"},
                 "--period-from": {"type": "str", "required": True, "description": "Start period YYYY-MM"},
                 "--period-to": {"type": "str", "required": True, "description": "End period YYYY-MM"},
                 "--account-id": {"type": "UUID", "required": False, "description": "Filter by specific account"}
@@ -243,7 +243,7 @@ SCHEMA = {
         "accounting classified-balance": {
             "description": "Balance Clasificado (Classified Balance Sheet). Groups accounts by clasificacion_balance categories.",
             "options": {
-                "--company-id": {"type": "UUID", "required": True, "description": "Company UUID"},
+                "--company": {"type": "UUID", "required": True, "description": "Company UUID"},
                 "--period": {"type": "str", "required": False, "description": "Single period YYYY-MM (or use period-from/period-to)"},
                 "--period-from": {"type": "str", "required": False, "description": "Start period YYYY-MM"},
                 "--period-to": {"type": "str", "required": False, "description": "End period YYYY-MM"},
@@ -254,7 +254,7 @@ SCHEMA = {
         "accounting rli-balance": {
             "description": "Balance RLI (Renta Liquida Imponible). Shows taxable income calculation for Operacion Renta.",
             "options": {
-                "--company-id": {"type": "UUID", "required": True, "description": "Company UUID"},
+                "--company": {"type": "UUID", "required": True, "description": "Company UUID"},
                 "--period-from": {"type": "str", "required": True, "description": "Start period YYYY-MM"},
                 "--period-to": {"type": "str", "required": True, "description": "End period YYYY-MM"}
             },
@@ -263,7 +263,7 @@ SCHEMA = {
         "accounting progress": {
             "description": "Accounting progress metrics. Shows how many documents are booked vs pending for a period.",
             "options": {
-                "--company-id": {"type": "UUID", "required": True, "description": "Company UUID"},
+                "--company": {"type": "UUID", "required": True, "description": "Company UUID"},
                 "--period": {"type": "str", "required": False, "description": "Period YYYY-MM"}
             },
             "example": "fizko accounting progress --company-id UUID --period 2026-01"
@@ -368,8 +368,18 @@ SCHEMA = {
             },
             "example": "fizko banking descontabilizar UUID"
         },
+        "banking contabilizar-reconciliaciones": {
+            "description": "Create one journal entry per reconciliation for a movement. Use when movement has multiple reconciliations with different accounts.",
+            "args": {
+                "movement_id": {"type": "UUID", "required": True, "description": "Bank movement UUID"}
+            },
+            "options": {
+                "--entries": {"type": "JSON", "required": True, "description": 'Array: [{"reconciliation_id":"UUID","lines":[{"account_code":"5101","debit":1000,"credit":0}],"description":"optional"}]'}
+            },
+            "example": "fizko banking contabilizar-reconciliaciones UUID --entries '[{\"reconciliation_id\":\"UUID\",\"lines\":[{\"account_code\":\"5101\",\"debit\":1000,\"credit\":0}]}]'"
+        },
         "banking reconcile": {
-            "description": "Match a bank movement with an obligation (conciliar). Auto-creates journal entry if account rules exist.",
+            "description": "Match a bank movement with a single obligation.",
             "options": {
                 "--movement-id": {"type": "UUID", "required": True, "description": "Bank movement UUID"},
                 "--obligation-id": {"type": "UUID", "required": True, "description": "Obligation UUID"},
@@ -378,13 +388,39 @@ SCHEMA = {
             },
             "example": "fizko banking reconcile --movement-id UUID --obligation-id UUID"
         },
-        "banking suggestions": {
-            "description": "Get AI-scored reconciliation suggestions for pending bank movements.",
+        "banking reconcile-multi": {
+            "description": "Match a bank movement with multiple obligations. Automatically splits the movement amount across obligations.",
+            "options": {
+                "--movement-id": {"type": "UUID", "required": True, "description": "Bank movement UUID"},
+                "--obligation-ids": {"type": "str", "required": True, "description": "Comma-separated obligation UUIDs"},
+                "--notes": {"type": "str", "required": False, "description": "Notes"}
+            },
+            "example": "fizko banking reconcile-multi --movement-id UUID --obligation-ids UUID1,UUID2"
+        },
+        "banking unmatch": {
+            "description": "Undo a reconciliation (unmatch). Returns the movement to pending status.",
+            "args": {
+                "reconciliation_id": {"type": "UUID", "required": True, "description": "Reconciliation UUID to undo"}
+            },
+            "example": "fizko banking unmatch UUID"
+        },
+        "banking list-reconciliations": {
+            "description": "List completed reconciliations for a company/period.",
             "options": {
                 "--company": {"type": "UUID", "required": True, "description": "Company UUID"},
-                "--movement-id": {"type": "UUID", "required": False, "description": "Specific movement (or all pending)"}
+                "--period": {"type": "str", "required": False, "description": "Period YYYY-MM"},
+                "--limit": {"type": "int", "required": False, "description": "Results limit (default 30)"},
+                "--offset": {"type": "int", "required": False, "description": "Pagination offset"}
             },
-            "example": "fizko banking suggestions --company UUID"
+            "example": "fizko banking list-reconciliations --company UUID --period 2026-01"
+        },
+        "banking suggestions": {
+            "description": "Get AI-scored reconciliation suggestions for a specific bank movement.",
+            "options": {
+                "--company": {"type": "UUID", "required": True, "description": "Company UUID"},
+                "--movement-id": {"type": "UUID", "required": True, "description": "Bank movement UUID"}
+            },
+            "example": "fizko banking suggestions --company UUID --movement-id UUID"
         },
         "banking status": {
             "description": "Get reconciliation progress metrics for a company/period.",
@@ -394,15 +430,8 @@ SCHEMA = {
             },
             "example": "fizko banking status --company UUID --period 2026-01"
         },
-        "banking auto-reconcile": {
-            "description": "Run automatic reconciliation for high-confidence matches.",
-            "options": {
-                "--company": {"type": "UUID", "required": True, "description": "Company UUID"}
-            },
-            "example": "fizko banking auto-reconcile --company UUID"
-        },
         "banking obligation-from-movement": {
-            "description": "Create an obligation from a bank movement and auto-reconcile. Can classify the movement inline.",
+            "description": "Create an obligation from a bank movement and auto-reconcile.",
             "args": {
                 "movement_id": {"type": "UUID", "required": True, "description": "Bank movement UUID"}
             },
@@ -412,15 +441,6 @@ SCHEMA = {
                 "--notes": {"type": "str", "required": False, "description": "Notes"}
             },
             "example": "fizko banking obligation-from-movement UUID --classification 'Gasto Operacional'"
-        },
-        "accounting sync-obligations": {
-            "description": "Sync obligations from tax documents (async). Creates payables/receivables from SII data.",
-            "options": {
-                "--company-id": {"type": "UUID", "required": True, "description": "Company UUID"},
-                "--period-from": {"type": "str", "required": True, "description": "Start period YYYY-MM"},
-                "--period-to": {"type": "str", "required": True, "description": "End period YYYY-MM"}
-            },
-            "example": "fizko accounting sync-obligations --company-id UUID --period-from 2026-01 --period-to 2026-03"
         }
     }
 }

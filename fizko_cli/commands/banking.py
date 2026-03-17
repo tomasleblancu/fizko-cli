@@ -1,5 +1,6 @@
 """Bank movements and reconciliation commands."""
 
+import json
 from typing import Optional
 
 import typer
@@ -69,11 +70,27 @@ def contabilizar_movement(
     account_code: str = typer.Option(..., help="Código de cuenta contrapartida (ej: '5101')"),
     description: Optional[str] = typer.Option(None, help="Descripción del asiento"),
 ):
-    """Contabilizar un movimiento bancario."""
+    """Contabilizar un movimiento bancario (sin reconciliaciones)."""
     body: dict = {"account_code": account_code}
     if description:
         body["description"] = description
     data = client.post(f"/api/accounting/bank-movements/{movement_id}/contabilizar/", body)
+    client.output(data)
+
+
+@app.command(name="contabilizar-reconciliaciones")
+def contabilizar_reconciliaciones(
+    movement_id: str = typer.Argument(help="UUID del movimiento"),
+    entries: str = typer.Option(
+        ...,
+        help='JSON array de asientos por reconciliación: [{"reconciliation_id":"UUID","lines":[{"account_code":"5101","debit":1000,"credit":0}],"description":"opcional"}]',
+    ),
+):
+    """Contabilizar generando un asiento por cada reconciliación del movimiento."""
+    data = client.post(
+        f"/api/accounting/bank-movements/{movement_id}/contabilizar-reconciliaciones/",
+        {"entries": json.loads(entries)},
+    )
     client.output(data)
 
 
@@ -97,9 +114,9 @@ def reconcile(
     amount: Optional[float] = typer.Option(None, help="Monto (auto-detecta si no se proporciona)"),
     notes: str = typer.Option("", help="Notas"),
 ):
-    """Conciliar un movimiento bancario con una obligación."""
+    """Conciliar un movimiento con una obligación."""
     body: dict = {
-        "bank_movement_id": movement_id,
+        "movement_id": movement_id,
         "obligation_id": obligation_id,
         "notes": notes,
     }
@@ -109,16 +126,60 @@ def reconcile(
     client.output(data)
 
 
+@app.command(name="reconcile-multi")
+def reconcile_multi(
+    movement_id: str = typer.Option(..., help="UUID del movimiento bancario"),
+    obligation_ids: str = typer.Option(..., help="UUIDs de obligaciones separados por coma"),
+    notes: str = typer.Option("", help="Notas"),
+):
+    """Conciliar un movimiento con múltiples obligaciones (divide el monto automáticamente)."""
+    ids = [o.strip() for o in obligation_ids.split(",")]
+    data = client.post("/api/accounting/reconciliation/match-multi", {
+        "movement_id": movement_id,
+        "obligation_ids": ids,
+        "notes": notes,
+    })
+    client.output(data)
+
+
+@app.command()
+def unmatch(
+    reconciliation_id: str = typer.Argument(help="UUID de la conciliación a deshacer"),
+):
+    """Deshacer una conciliación (unmatch)."""
+    data = client.post("/api/accounting/reconciliation/unmatch", {
+        "reconciliation_id": reconciliation_id,
+    })
+    client.output(data)
+
+
+@app.command(name="list-reconciliations")
+def list_reconciliations(
+    company: str = typer.Option(..., help="UUID de la empresa"),
+    period: Optional[str] = typer.Option(None, help="Período YYYY-MM"),
+    limit: int = typer.Option(30, help="Límite de resultados"),
+    offset: int = typer.Option(0, help="Offset de paginación"),
+):
+    """Listar conciliaciones completadas."""
+    data = client.get("/api/accounting/reconciliation/list", {
+        "company_id": company,
+        "period": period,
+        "limit": limit,
+        "offset": offset,
+    })
+    client.output(data)
+
+
 @app.command(name="suggestions")
 def reconciliation_suggestions(
     company: str = typer.Option(..., help="UUID de la empresa"),
-    movement_id: Optional[str] = typer.Option(None, help="UUID del movimiento (o todos los pendientes)"),
+    movement_id: str = typer.Option(..., help="UUID del movimiento"),
 ):
-    """Obtener sugerencias de conciliación."""
-    params: dict = {"company": company}
-    if movement_id:
-        params["bank_movement_id"] = movement_id
-    data = client.get("/api/accounting/reconciliation/suggestions", params)
+    """Obtener sugerencias de conciliación para un movimiento específico."""
+    data = client.get("/api/accounting/reconciliation/suggestions", {
+        "company_id": company,
+        "movement_id": movement_id,
+    })
     client.output(data)
 
 
@@ -129,19 +190,8 @@ def reconciliation_status(
 ):
     """Estado de conciliación de la empresa."""
     data = client.get("/api/accounting/reconciliation/status", {
-        "company": company,
+        "company_id": company,
         "period": period,
-    })
-    client.output(data)
-
-
-@app.command(name="auto-reconcile")
-def auto_reconcile(
-    company: str = typer.Option(..., help="UUID de la empresa"),
-):
-    """Ejecutar auto-conciliación (matches de alta confianza)."""
-    data = client.post("/api/accounting/reconciliation/auto", {
-        "company": company,
     })
     client.output(data)
 
@@ -162,5 +212,5 @@ def obligation_from_movement(
         body["classification"] = classification
     if obligation_type:
         body["obligation_type_override"] = obligation_type
-    data = client.post("/api/accounting/obligations/from-movement", body)
+    data = client.post("/api/accounting/obligations/create-from-movement/", body)
     client.output(data)
