@@ -6,7 +6,7 @@ from typing import Optional
 import typer
 
 from fizko_cli import client
-from fizko_cli.commands import auth, companies, tax, accounting
+from fizko_cli.commands import auth, companies, tax, accounting, banking
 from fizko_cli.schema import SCHEMA
 
 app = typer.Typer(
@@ -58,6 +58,7 @@ app.command(name="status")(auth.status)
 app.add_typer(companies.app, name="companies", help="List and inspect companies.")
 app.add_typer(tax.app, name="tax", help="Tax documents, F29, summaries, checkers.")
 app.add_typer(accounting.app, name="accounting", help="Chart of accounts, journal entries, financial reports.")
+app.add_typer(banking.app, name="banking", help="Bank movements, classification, reconciliation.")
 
 
 if __name__ == "__main__":

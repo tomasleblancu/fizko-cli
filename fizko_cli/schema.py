@@ -319,7 +319,7 @@ SCHEMA = {
             },
             "example": "fizko accounting abonar UUID --amount 50000 --payment-type cash"
         },
-        "accounting bank-movements": {
+        "banking movements": {
             "description": "List bank movements. Filterable by status, classification, period.",
             "options": {
                 "--company": {"type": "UUID", "required": True, "description": "Company UUID"},
@@ -329,16 +329,16 @@ SCHEMA = {
                 "--limit": {"type": "int", "required": False, "description": "Results limit (default 30)"},
                 "--offset": {"type": "int", "required": False, "description": "Pagination offset"}
             },
-            "example": "fizko accounting bank-movements --company UUID --status pending"
+            "example": "fizko banking movements --company UUID --status pending"
         },
-        "accounting bank-movement": {
+        "banking movement": {
             "description": "Get full detail of a bank movement including journal entry and reconciliations.",
             "args": {
                 "movement_id": {"type": "UUID", "required": True, "description": "Bank movement UUID"}
             },
-            "example": "fizko accounting bank-movement UUID"
+            "example": "fizko banking movement UUID"
         },
-        "accounting classify-movement": {
+        "banking classify": {
             "description": "Classify a bank movement (e.g., 'Gasto Operacional', 'Ingreso Operacional').",
             "args": {
                 "movement_id": {"type": "UUID", "required": True, "description": "Bank movement UUID"}
@@ -348,9 +348,9 @@ SCHEMA = {
                 "--document-type": {"type": "str", "required": False, "description": "Document type (Factura, Boleta, etc.)"},
                 "--comment": {"type": "str", "required": False, "description": "Explanation comment"}
             },
-            "example": "fizko accounting classify-movement UUID --classification 'Gasto Operacional'"
+            "example": "fizko banking classify UUID --classification 'Gasto Operacional'"
         },
-        "accounting contabilizar-movement": {
+        "banking contabilizar": {
             "description": "Create journal entry for a bank movement. Requires counterpart account code.",
             "args": {
                 "movement_id": {"type": "UUID", "required": True, "description": "Bank movement UUID"}
@@ -359,16 +359,16 @@ SCHEMA = {
                 "--account-code": {"type": "str", "required": True, "description": "Counterpart account code (e.g., '5101')"},
                 "--description": {"type": "str", "required": False, "description": "Journal entry description"}
             },
-            "example": "fizko accounting contabilizar-movement UUID --account-code 5101"
+            "example": "fizko banking contabilizar UUID --account-code 5101"
         },
-        "accounting descontabilizar-movement": {
+        "banking descontabilizar": {
             "description": "Delete the journal entry linked to a bank movement.",
             "args": {
                 "movement_id": {"type": "UUID", "required": True, "description": "Bank movement UUID"}
             },
-            "example": "fizko accounting descontabilizar-movement UUID"
+            "example": "fizko banking descontabilizar UUID"
         },
-        "accounting reconcile": {
+        "banking reconcile": {
             "description": "Match a bank movement with an obligation (conciliar). Auto-creates journal entry if account rules exist.",
             "options": {
                 "--movement-id": {"type": "UUID", "required": True, "description": "Bank movement UUID"},
@@ -376,32 +376,32 @@ SCHEMA = {
                 "--amount": {"type": "float", "required": False, "description": "Reconciliation amount (auto-detected if omitted)"},
                 "--notes": {"type": "str", "required": False, "description": "Notes"}
             },
-            "example": "fizko accounting reconcile --movement-id UUID --obligation-id UUID"
+            "example": "fizko banking reconcile --movement-id UUID --obligation-id UUID"
         },
-        "accounting reconciliation-suggestions": {
+        "banking suggestions": {
             "description": "Get AI-scored reconciliation suggestions for pending bank movements.",
             "options": {
                 "--company": {"type": "UUID", "required": True, "description": "Company UUID"},
                 "--movement-id": {"type": "UUID", "required": False, "description": "Specific movement (or all pending)"}
             },
-            "example": "fizko accounting reconciliation-suggestions --company UUID"
+            "example": "fizko banking suggestions --company UUID"
         },
-        "accounting reconciliation-status": {
+        "banking status": {
             "description": "Get reconciliation progress metrics for a company/period.",
             "options": {
                 "--company": {"type": "UUID", "required": True, "description": "Company UUID"},
                 "--period": {"type": "str", "required": False, "description": "Period YYYY-MM"}
             },
-            "example": "fizko accounting reconciliation-status --company UUID --period 2026-01"
+            "example": "fizko banking status --company UUID --period 2026-01"
         },
-        "accounting auto-reconcile": {
+        "banking auto-reconcile": {
             "description": "Run automatic reconciliation for high-confidence matches.",
             "options": {
                 "--company": {"type": "UUID", "required": True, "description": "Company UUID"}
             },
-            "example": "fizko accounting auto-reconcile --company UUID"
+            "example": "fizko banking auto-reconcile --company UUID"
         },
-        "accounting obligation-from-movement": {
+        "banking obligation-from-movement": {
             "description": "Create an obligation from a bank movement and auto-reconcile. Can classify the movement inline.",
             "args": {
                 "movement_id": {"type": "UUID", "required": True, "description": "Bank movement UUID"}
@@ -411,7 +411,7 @@ SCHEMA = {
                 "--obligation-type": {"type": "str", "required": False, "description": "payable or receivable (auto-detected)"},
                 "--notes": {"type": "str", "required": False, "description": "Notes"}
             },
-            "example": "fizko accounting obligation-from-movement UUID --classification 'Gasto Operacional'"
+            "example": "fizko banking obligation-from-movement UUID --classification 'Gasto Operacional'"
         },
         "accounting sync-obligations": {
             "description": "Sync obligations from tax documents (async). Creates payables/receivables from SII data.",
